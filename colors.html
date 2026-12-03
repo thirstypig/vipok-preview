@@ -38,7 +38,19 @@ select,.btn{font:500 1rem/1.2 var(--body);min-height:44px;padding:8px 12px;borde
 .row{align-items:center;position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0}
 #picked{flex:1 1 220px}
 #site{width:100%;height:78vh;min-height:520px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-@media (max-width:640px){.wrap{padding:16px 14px 32px}.combos{grid-template-columns:1fr 1fr}.mix label{flex:1 1 45%}select{width:100%}#choose{width:100%}}
+.swipe{display:none}
+summary{font:700 1.05rem/1.3 var(--body);min-height:44px;display:list-item;padding:10px 0;cursor:pointer}
+/* Phone: combinations swipe sideways so the site stays in view, and the buttons stay at the bottom. */
+@media (max-width:640px){
+  .wrap{padding:16px 14px 140px;gap:10px;grid-template-columns:minmax(0,1fr)}
+  .lede{font-size:.93rem}.swipe{display:inline}
+  .combos{display:flex;overflow-x:auto;padding:4px 4px 8px;margin:0 -4px}
+  .combo{flex:0 0 138px;align-content:start;font-size:.85rem}
+  .mix label{flex:1 1 45%}select{width:100%}
+  .row{position:fixed;inset:auto 0 0;gap:8px;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  #picked{flex:1 0 100%;font-size:.93rem}#choose{flex:1}
+  #site{height:62vh;min-height:380px}
+}
 </style>
 </head>
 <body>
@@ -47,8 +59,8 @@ select,.btn{font:500 1rem/1.2 var(--body);min-height:44px;padding:8px 12px;borde
     <h1>Choose the site colors</h1>
     <p class="lede">Pick a combination, or mix your own. The website below changes as you choose, and you can click through its pages. When you like one, press “Choose this”: it opens the questionnaire with your choice filled in, and you press Submit there. Nothing changes on vipok.com until then.</p>
   </header>
-  <section><h2>Combinations</h2><div class="combos" id="combos"></div></section>
-  <section><h2>Or mix your own</h2><div class="mix" id="mix"></div></section>
+  <section><h2>Combinations<span class="swipe">: swipe to see all 9</span></h2><div class="combos" id="combos"></div></section>
+  <details id="mixbox"><summary>Or mix your own</summary><div class="mix" id="mix"></div></details>
   <section>
     <div class="row">
       <p id="picked" role="status"></p>
@@ -151,7 +163,7 @@ select,.btn{font:500 1rem/1.2 var(--body);min-height:44px;padding:8px 12px;borde
   function pick(c) {
     choice = c;
     for (const b of document.querySelectorAll("[data-combo]")) b.setAttribute("aria-pressed", String(b.dataset.combo === c.id));
-    if (c.main) for (const s of document.querySelectorAll("#mix select")) s.value = c[s.name];
+    for (const s of document.querySelectorAll("#mix select")) s.value = c[s.name] || "";   // blank for the current colors
     $("picked").replaceChildren("Showing: ", el("b", { textContent: label(c) }));
     paint();
   }
@@ -164,10 +176,12 @@ select,.btn{font:500 1rem/1.2 var(--body);min-height:44px;padding:8px 12px;borde
     $("combos").append(b);
   }
   for (const [name, text, opts] of [["main", "Main color", Object.keys(MAIN)], ["accent", "Accent", Object.keys(ACCENT)], ["banner", "Top banner", BANNER], ["page", "Page background", PAGE]]) {
-    const s = el("select", { name }, ...opts.map(o => el("option", { value: o, textContent: o })));
-    s.addEventListener("change", () => pick(Object.fromEntries([...document.querySelectorAll("#mix select")].map(x => [x.name, x.value]))));
+    const s = el("select", { name }, el("option", { value: "", textContent: "Choose", disabled: true, hidden: true }), ...opts.map(o => el("option", { value: o, textContent: o })));
+    // Menus still blank get their first real option, so one change already shows a whole mix.
+    s.addEventListener("change", () => pick(Object.fromEntries([...document.querySelectorAll("#mix select")].map(x => [x.name, x.value || x.options[1].value]))));
     $("mix").append(el("label", {}, text, s));
   }
+  $("mixbox").open = matchMedia("(min-width:641px)").matches;
   for (const b of document.querySelectorAll("[data-mode]")) b.addEventListener("click", () => {
     dark = b.dataset.mode === "dark";
     for (const x of document.querySelectorAll("[data-mode]")) x.setAttribute("aria-pressed", String(x === b));

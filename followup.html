@@ -46,6 +46,7 @@ h2{font:750 1.35rem/1.2 var(--display);margin:2.5rem 0 .4rem}
 .q h3{margin:0;font-size:1.05rem;line-height:1.35}
 .q h3 .n{font-family:var(--mono);color:var(--muted);font-weight:500;margin-right:.4rem}
 .ctx{margin:0;color:var(--muted);font-size:.93rem}
+.unsent{margin:0;padding:10px 12px;border-radius:8px;background:var(--sug-soft);color:var(--sug);font-weight:600;font-size:.95rem}
 .prev{margin:0;font-size:.93rem;background:var(--sunk);border-radius:10px;padding:.6rem .8rem}
 .prev b{font-weight:600}
 .files{margin:.2rem 0 0;padding-left:1.1rem;font-size:.88rem;color:var(--muted)}
@@ -626,6 +627,8 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
       card.append(h);
       if (q.dropped) card.append(el("p", { className: "ctx", textContent: "No longer needed: you can skip this question." }));
       if (q.ctx) card.append(el("p", { className: "ctx", textContent: q.ctx }));
+      if (q.id === "colors") card.append(el("p", { id: "colors-unsent", className: "unsent", hidden: true,
+        textContent: "Your color choice is filled in here but not sent yet. Press “Submit answers” to send it." }));
       if (q.prev) card.append(el("div", { className: "prev" }, el("b", { textContent: "You told us: " }), q.prev));
       if (q.refs) card.append(el("div", { className: "refs" }, el("b", { textContent: "To review" }),
         el("ul", { className: "files" }, ...q.refs.map(fileItem))));
@@ -657,7 +660,8 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
       noteBox.addEventListener("input", () => { a.note = noteBox.value; sync(); });
       card.append(fs);
       if (q.preview) card.append(colorPreview = el("div", { className: "cprev" }));
-      card.append(otherBox, addNote, noteBox, upload);
+      card.append(otherBox, addNote, noteBox);
+      if (upload) card.append(upload);   // append(null) would print "null"
       host.append(card);
       q.ui = { tag, otherBox };
     }
@@ -710,6 +714,7 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
   if (colorAt >= 0) {
     const a = ans(colorQ);
     a.c = colorAt; a.touched = true;
+    state.colorsUnsent = true;   // kept out of state.a, which is what gets emailed
     if (colorAt === 9) colorQ.ui.otherBox.value = a.other = chosen.get("mix").slice(0, 120);
     document.querySelector(`#q-colors input[value="${colorAt}"]`).checked = true;
     save();
@@ -720,6 +725,7 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
 
   function sync() {
     let blank = 0;
+    document.getElementById("colors-unsent").hidden = !state.colorsUnsent;
     for (const q of QS) {
       const a = ans(q), o = a.c == null ? null : q.opts[a.c];
       q.ui.otherBox.hidden = !(o && o.other);
@@ -797,7 +803,7 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
       const r = await fetch(FORM_URL, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ _subject: subject, name: state.who, unanswered: blank, answers: body, data: JSON.stringify(state.a) }) });
       if (!r.ok) throw new Error(r.status);
-      state.submits++; sync();
+      state.submits++; state.colorsUnsent = false; sync();
       say(blank ? `Sent, thank you. ${blank} question${blank > 1 ? "s" : ""} still need an answer; you can finish later and submit again.` : "Sent, thank you. You can change any answer and submit again.", "ok");
     } catch {
       say("That didn’t send. Check your connection and try again, or:", "err", mail);
