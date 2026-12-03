@@ -467,6 +467,11 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
 
   // Site updates tab: what changed on vipok.com because of VIPOK's answers. Newest first. Facts only (this page is in a public repo).
   const UPDATES = [
+    { date: "December 2, 2026", items: [
+      { what: "From the comments left on the preview on November 5: the interest form step now asks “When do you want to start fitting VIPOK lenses?”", where: [site("Home page", "home")] },
+      { what: "“The most time-consuming and costly option” became “Requires extended time, since there is no trial fitting.”", where: [site("Lenses page (Order per case)", "lenses")] },
+      { what: "“Your practitioner’s inventory” became “your practitioner’s stock inventory”, and the two cartoons are now the same size.", where: [site("Patients and parents page", "patients")] },
+    ] },
     { date: "November 27, 2026", items: [
       { what: "The lens specifications (in the doctors’ section, not yet shown on the public page) now say “US FDA premarket approval for overnight orthokeratology (product code NUU, Class III); approved indications are in the package insert” and “Fluorosilicone acrylate rigid gas-permeable material (see the package insert)”. They no longer name Paragon or a PMA number.", q: "12, 13", where: [site("Lenses page", "lenses")] },
       { what: "Removed “Paragon HDS® is a registered trademark of Paragon Vision Sciences” from the footer, since the site no longer names Paragon.", q: "45", where: [site("Footer (any page)", "home")] },

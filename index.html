@@ -247,6 +247,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand);outline:none;b
 /* Patients */
 .how{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:640px}
 .how figure .zoom{background:#fff}
+.how figure .zoom img{aspect-ratio:218/199;object-fit:cover} /* the two cartoons differ in height; same frame */
 .how .step{font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--brand)}
 .split{display:grid;grid-template-columns:1.1fr .9fr;gap:2.5rem;align-items:start}
 .split:not(:has(>:nth-child(2))){grid-template-columns:1fr}
@@ -605,7 +606,7 @@ dialog.lightbox::backdrop{background:rgba(6,10,28,.9)}
       <h2>Interested in fitting VIPOK?</h2>
       <ol class="steps-flow three">
         <li class="lv-pro"><span class="lv-badge">1 · Read</span><h3>Read about the system</h3><p>The system, the lenses and the published literature.</p><a href="#pro">For professionals →</a></li>
-        <li class="lv-pro"><span class="lv-badge">2 · Ask</span><h3>Send an interest form</h3><p>Tell us about your practice. There’s no account to create.</p><a href="#interest">Doctor interest form →</a></li>
+        <li class="lv-pro"><span class="lv-badge">2 · Ask</span><h3>Send an interest form</h3><p>Tell us about your practice. When do you want to start fitting VIPOK lenses?</p><a href="#interest">Doctor interest form →</a></li>
         <li class="lv-pro"><span class="lv-badge">3 · Talk</span><h3>VIPOK follows up</h3><p>A VIPOK consultant contacts you about fitting sets, training and next steps.</p><a href="#certify">About certification →</a></li>
       </ol>
     </div>
@@ -758,7 +759,7 @@ dialog.lightbox::backdrop{background:rgba(6,10,28,.9)}
       <div class="grid-3">
         <div class="option recommended"><span class="tag">Recommended</span><span class="count">168</span><h3>Full inventory set</h3><p>Access to the entire fitting system. Initial package pricing.</p></div>
         <div class="option"><span class="count">24</span><h3>Fitting set</h3><p>Smaller capital investment. Fine-tune the initial fit; adjustments need more chair time and visits.</p></div>
-        <div class="option"><span class="count">1</span><h3>Order per case</h3><p>No inventory; each lens is ordered per case. The most time-consuming and costly option.</p></div>
+        <div class="option"><span class="count">1</span><h3>Order per case</h3><p>No inventory; each lens is ordered per case. Requires extended time, since there is no trial fitting.</p></div>
       </div>
     </div>
 
@@ -931,7 +932,7 @@ dialog.lightbox::backdrop{background:rgba(6,10,28,.9)}
           <h2>What patients can expect</h2>
           <ul>
             <li>Care from a VIPOK-certified practitioner, with regular follow-up visits</li>
-            <li>Replacement lenses often available from your practitioner’s inventory</li>
+            <li>Replacement lenses often available from your practitioner’s stock inventory</li>
             <li>Lenses made from gas permeable material</li>
           </ul>
         </div>
