@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>window.VIPOK_REVIEW={"hash": "665fcade5197ff4216b58f1076416509962c10644dda4c344525715a8e860bb8", "api": "https://vipok-review.jimmyc316.workers.dev"};</script>
+<script src="/review/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VIPOK: choose the site colors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Neutral grays on purpose, so this page doesn't color the choice. */
+:root{--bg:#f4f4f5;--surface:#fff;--ink:#18181b;--muted:#52525b;--line:#d4d4d8;
+  --display:"Archivo","Arial Black",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 20px 40px;display:grid;gap:18px}
+h1{font:800 clamp(1.6rem,3vw,2.2rem)/1.1 var(--display);margin:0}
+h2{font:700 1.05rem/1.3 var(--body);margin:0 0 8px}
+p{margin:0}
+.lede{color:var(--muted);max-width:75ch;margin-top:8px}
+.combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.combo{display:grid;gap:8px;text-align:left;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:.92rem;cursor:pointer}
+.combo[aria-pressed="true"]{border-color:var(--ink)}
+.combo b{font-weight:600}
+.strip{display:flex;height:44px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.strip i{flex:1}.strip i:first-child{flex:2.4}
+.mix,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.mix label{display:grid;gap:4px;font-size:.88rem;font-weight:600}
+select,.btn{font:500 1rem/1.2 var(--body);min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid #a1a1aa;background:var(--surface);color:var(--ink)}
+.btn{cursor:pointer}
+.btn[aria-pressed="true"],#choose{background:var(--ink);color:#fff;border-color:var(--ink)}
+#choose{font-weight:600}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.row{align-items:center;position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0}
+#picked{flex:1 1 220px}
+#site{width:100%;height:78vh;min-height:520px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:640px){.wrap{padding:16px 14px 32px}.combos{grid-template-columns:1fr 1fr}.mix label{flex:1 1 45%}select{width:100%}#choose{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Choose the site colors</h1>
+    <p class="lede">Pick a combination, or mix your own. The website below changes as you choose, and you can click through its pages. When you like one, press “Choose this”: it opens the questionnaire with your choice filled in, and you press Submit there. Nothing changes on vipok.com until then.</p>
+  </header>
+  <section><h2>Combinations</h2><div class="combos" id="combos"></div></section>
+  <section><h2>Or mix your own</h2><div class="mix" id="mix"></div></section>
+  <section>
+    <div class="row">
+      <p id="picked" role="status"></p>
+      <button type="button" class="btn" data-mode="light" aria-pressed="true">Light</button>
+      <button type="button" class="btn" data-mode="dark" aria-pressed="false">Dark</button>
+      <button type="button" class="btn" id="choose">Choose this</button>
+    </div>
+    <iframe id="site" title="The VIPOK website in the chosen colors"></iframe>
+  </section>
+</main>
+<script>
+(() => {
+  // Combination names must match the options of question "colors" in followup.html (tests check it).
+  const MAIN = { Navy: "#14306e", Royal: "#1b39ad", Ocean: "#0b5c8a", Steel: "#3a5a80", "Deep teal": "#0f5257", Charcoal: "#2b3440" };
+  const ACCENT = { Gold: "#e8b13a", Coral: "#ff8f70", Teal: "#19b39a", Mint: "#6ee7b7", Sage: "#9ccf6a", Sky: "#7cc4f0", Lime: "#64c800" };
+  const BANNER = ["Color", "White"], PAGE = ["Cool", "Warm"];
+  const COMBOS = [
+    ["Navy and gold", "Navy", "Gold", "Color", "Cool"],
+    ["Navy and mint", "Navy", "Mint", "Color", "Cool"],
+    ["White banner, navy and teal", "Navy", "Teal", "White", "Cool"],
+    ["White banner, navy and coral", "Navy", "Coral", "White", "Warm"],
+    ["Deep teal and gold", "Deep teal", "Gold", "Color", "Warm"],
+    ["Ocean and sky", "Ocean", "Sky", "Color", "Cool"],
+    ["Charcoal and teal", "Charcoal", "Teal", "Color", "Cool"],
+    ["Steel and sage", "Steel", "Sage", "Color", "Warm"],
+  ].map(([name, main, accent, banner, page], i) => ({ id: String(i + 1), name: `${i + 1}. ${name}`, main, accent, banner, page }));
+  const CURRENT = { id: "current", name: "Keep the current colors" };
+
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => "#" + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  const lum = h => { const c = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+  /** Move a color toward black or white until it reads on every given background. */
+  function readable(color, toward, backs, min) {
+    let c = color;
+    for (let t = 0; t <= 1 && backs.some(b => ratio(c, b) < min); t += .02) c = mix(color, toward, t);
+    return c;
+  }
+
+  /** The site's color tokens for one choice. null = the site's own colors. */
+  function tokens(c, dark) {
+    if (!c.main) return null;
+    const main = MAIN[c.main], accent = ACCENT[c.accent], white = c.banner === "White", warm = c.page === "Warm";
+    const n = dark ? { bg: "#0b0f1a", surface: "#141a29", sunk: "#0f1420", ink: "#e8eaf0", muted: "#a3abbd", line: "#2a3246" }
+      : warm ? { bg: "#faf8f4", surface: "#ffffff", sunk: "#f1ede4", ink: "#1d2433", muted: "#575c68", line: "#e2dccf" }
+      : { bg: "#f6f8fa", surface: "#ffffff", sunk: "#e9edf2", ink: "#16203a", muted: "#4f5a72", line: "#d5dbe4" };
+    const backs = [n.bg, n.surface, n.sunk];
+    const brand = dark ? readable(main, "#ffffff", backs, 5) : readable(main, "#000000", backs, 4.6);
+    const hero = white ? n.surface : dark ? mix(main, "#000000", .26) : main;
+    // The accent is both headline text on the banner and a button under near-black text.
+    const lime = white && !dark ? readable(accent, "#000000", [hero], 3.05) : readable(accent, "#ffffff", [hero], 3.05);
+    const soft = dark ? mix(accent, n.surface, .82) : mix(accent, "#ffffff", .86);
+    const limeInk = readable(accent, dark ? "#ffffff" : "#000000", [soft, ...backs], 4.6);
+    const brandSoft = dark ? mix(main, n.surface, .5) : mix(main, "#ffffff", .88);
+    return {
+      ...n, brand, "brand-hover": mix(brand, dark ? "#ffffff" : "#000000", .25), "on-brand": dark ? "#0b0f1a" : "#ffffff",
+      hero, "hero-ink": white ? n.ink : "#ffffff", "hero-muted": white ? n.muted : readable(mix("#ffffff", main, .2), "#ffffff", [hero], 4.6),
+      scan: white ? "transparent" : "rgba(0,0,0,.14)",
+      lime, "lime-ink": limeInk, "lime-soft": soft, logo: dark ? "#ffffff" : main,
+      pt: limeInk, "pt-soft": soft, pro: readable(brand, dark ? "#ffffff" : "#000000", [brandSoft], 4.6), "pro-soft": brandSoft,
+    };
+  }
+  /** Text and background pairs the site uses; headline text (large) needs 3:1, the rest 4.5:1. */
+  const PAIRS = [["ink", "bg"], ["ink", "surface"], ["muted", "bg"], ["muted", "surface"], ["muted", "sunk"], ["brand", "bg"], ["brand", "surface"],
+    ["brand", "sunk"], ["on-brand", "brand"], ["on-brand", "brand-hover"], ["hero-ink", "hero"], ["hero-muted", "hero"], ["lime-ink", "lime-soft"],
+    ["pt", "pt-soft"], ["pro", "pro-soft"], ["lime", "hero", 3]];
+  function lowContrast() {
+    const all = [...COMBOS];
+    for (const main in MAIN) for (const accent in ACCENT) for (const banner of BANNER) for (const page of PAGE) all.push({ name: [main, accent, banner, page].join("/"), main, accent, banner, page });
+    return all.flatMap(c => [false, true].flatMap(dark => {
+      const t = tokens(c, dark);
+      return [...PAIRS.map(([a, b, min = 4.5]) => [a, b, ratio(t[a], t[b]), min]), ["button text", "lime", ratio("#0b1a00", t.lime), 4.5]]
+        .filter(p => p[2] < p[3]).map(p => `${c.name} ${dark ? "dark" : "light"}: ${p[0]} on ${p[1]} ${p[2].toFixed(2)}`);
+    }));
+  }
+  window.vipokColors = { lowContrast };
+
+  const $ = id => document.getElementById(id), frame = $("site");
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  let choice = CURRENT, dark = false;
+
+  function paint() {
+    const doc = frame.contentDocument;
+    if (!doc || !doc.head || !doc.querySelector(".hero")) return;
+    let st = doc.getElementById("color-choice");
+    if (!st) doc.head.append(st = Object.assign(doc.createElement("style"), { id: "color-choice" }));
+    const t = tokens(choice, dark);
+    // Hide the review tools and the site's own dark switch inside this frame.
+    let css = "#vr-tab,#vr-panel,#vr-pins,#rv-tab,#rv-panel,.rv-label,.pv-banner,#theme-btn{display:none!important}";
+    if (t) {
+      css += `html:root:root{${Object.entries(t).map(([k, v]) => `--${k}:${v}`).join(";")}}`;
+      // The lens drawing has its own white lines and green tint.
+      css += `.hero svg [fill^="rgba(100,200,0"]{fill:${t.lime}33}`;
+      if (choice.banner === "White") css += `.hero svg [stroke^="rgba(255"]{stroke:${t.muted}}.hero svg [fill^="rgba(255"]{fill:${t.brand}14}.hero,.cta-band{border:1px solid ${t.line}}`;
+    }
+    st.textContent = css;
+    doc.documentElement.dataset.theme = dark ? "dark" : "light";
+  }
+  const label = c => c.id ? c.name : `${c.main} + ${c.accent}, ${c.banner} banner, ${c.page} page`;
+  function pick(c) {
+    choice = c;
+    for (const b of document.querySelectorAll("[data-combo]")) b.setAttribute("aria-pressed", String(b.dataset.combo === c.id));
+    if (c.main) for (const s of document.querySelectorAll("#mix select")) s.value = c[s.name];
+    $("picked").replaceChildren("Showing: ", el("b", { textContent: label(c) }));
+    paint();
+  }
+  for (const c of [...COMBOS, CURRENT]) {
+    const t = tokens(c, false) || { hero: "#1b39ad", lime: "#64c800", brand: "#1b39ad", bg: "#f5f7fc" };
+    const strip = el("span", { className: "strip" }, ...["hero", "lime", "brand", "bg"].map(k => { const i = el("i"); i.style.background = t[k]; return i; }));
+    const b = el("button", { type: "button", className: "combo" }, strip, el("b", { textContent: c.name }));
+    b.dataset.combo = c.id;
+    b.addEventListener("click", () => pick(c));
+    $("combos").append(b);
+  }
+  for (const [name, text, opts] of [["main", "Main color", Object.keys(MAIN)], ["accent", "Accent", Object.keys(ACCENT)], ["banner", "Top banner", BANNER], ["page", "Page background", PAGE]]) {
+    const s = el("select", { name }, ...opts.map(o => el("option", { value: o, textContent: o })));
+    s.addEventListener("change", () => pick(Object.fromEntries([...document.querySelectorAll("#mix select")].map(x => [x.name, x.value]))));
+    $("mix").append(el("label", {}, text, s));
+  }
+  for (const b of document.querySelectorAll("[data-mode]")) b.addEventListener("click", () => {
+    dark = b.dataset.mode === "dark";
+    for (const x of document.querySelectorAll("[data-mode]")) x.setAttribute("aria-pressed", String(x === b));
+    paint();
+  });
+  $("choose").addEventListener("click", () => {
+    console.info("[colors] chosen:", label(choice));
+    location.href = "followup.html?" + new URLSearchParams(choice.id ? { colors: choice.id } : { mix: label(choice) }) + "#q-colors";
+  });
+  frame.addEventListener("load", paint);
+  const start = () => { frame.src = "index.html#home"; };
+  // Behind the passphrase gate, wait: the frame would show the gate a second time.
+  if (document.documentElement.classList.contains("vr-locked")) document.addEventListener("vr-unlocked", start, { once: true }); else start();
+  pick(CURRENT);
+})();
+</script>
+</body>
+</html>

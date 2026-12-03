@@ -184,7 +184,7 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
 
   <div role="tabpanel" id="p-follow" aria-labelledby="t-follow">
     <div class="panel howto">
-      <p><b>Four questions are left</b>, all about what vipok.com says today. Answer them and press <b>Submit</b>.</p>
+      <p><b>These questions are left</b>: what vipok.com says today, the site colors, and a few comments left on the preview. Answer them and press <b>Submit</b>.</p>
     </div>
     <h2>Still open</h2>
     <div id="qs-follow"></div>
@@ -361,8 +361,10 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
     ]},
     { title: "Part 3 · Website details", qs: [
       { id: "phone", tab: "follow", refs: [site("Contact page", "contact")], t: "Phone and fax",
-        ctx: "Phone 626-282-6658, fax 626-282-3667.",
-        opts: ["Both are current", "Phone only; remove the fax", { other: true, label: "New numbers" }], pre: null },
+        ctx: "The site shows phone 626-282-6658 and fax 626-282-3667. A comment on the preview asks to change the phone on the Lenses page to 800-991-8881.",
+        opts: ["Both are current", "Phone only; remove the fax", { other: true, label: "New numbers" },
+               // Added December 2; new options go last, because answers are saved by position.
+               "Change the phone to 800-991-8881 everywhere; the fax is current", "Use 800-991-8881 on the Lenses page only; the other numbers are current"], pre: null },
       { id: "hours", refs: [site("Contact page", "contact")], t: "Office hours for the Contact page",
         opts: ["Monday–Friday, 9 a.m.–5 p.m. Pacific", { other: true, label: "Other hours" }, "Don’t show hours"], pre: 0, own: false },
       { id: "inbox", tab: "follow", refs: [site("Contact page", "contact"), site("Important Safety Information (reporting problems)", "safety")], t: "Is customer_service@vipok.com read every business day?",
@@ -376,12 +378,12 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
       { id: "counsel", upload: "1_PSE-o8TlJ1zGnA6Y4COmMWH55oVFASR", refs: [...LEGAL], t: "Counsel review of the legal pages",
         ctx: "Privacy Policy, Terms of Use, Practitioner Terms and Important Safety Information are live on vipok.com. Have VIPOK’s lawyers reviewed them?",
         opts: ["Counsel will review them (date in the note)", "Already reviewed", "VIPOK does not plan a counsel review"], pre: 0, own: false },
-      { id: "blue", kind: "swatch", t: "Brand color, part 1: choose the blue",
+      { id: "blue", dropped: true, kind: "swatch", t: "Brand color, part 1: choose the blue",
         ctx: "The site uses one blue (top banner, buttons, links) and one green (the headline accent and the patient button). These are the five blues from the October email. The preview under part 2 shows your pair in light and dark mode.",
         opts: [{ label: "B1 Royal blue (current)", hex: "#1b39ad" }, { label: "B2 Navy", hex: "#14306e" }, { label: "B3 Bright medical blue", hex: "#2563c9" },
                { label: "B4 Ocean blue", hex: "#0b5c8a" }, { label: "B5 Steel blue", hex: "#3a5a80" }],
         refs: [site("Home page (current colors)", "home")], pre: 0, own: false },
-      { id: "green", kind: "swatch", t: "Brand color, part 2: choose the green",
+      { id: "green", dropped: true, kind: "swatch", t: "Brand color, part 2: choose the green",
         ctx: "A green that is hard to read on the chosen blue (under 3:1) is marked “low”.",
         opts: [{ label: "G1 Lime (current)", hex: "#64c800" }, { label: "G2 Fresh green", hex: "#3fbf5a" }, { label: "G3 Teal green", hex: "#19b39a" },
                { label: "G4 Soft sage", hex: "#9ccf6a" }, { label: "G5 Mint", hex: "#6ee7b7" },
@@ -463,6 +465,25 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
         ctx: "The policy lets people ask to see, correct or delete their information. VIPOK is likely below the size at which California’s privacy law (CCPA) applies, so offering this is voluntary.",
         opts: ["Keep offering these rights", "Counsel will decide"], pre: 0, own: false },
     ]},
+    { title: "Part 7 · From the comments on the preview", tab: "follow", qs: [
+      { id: "colors", refs: [ext("See the color combinations on the site", "colors.html")], t: "Which colors should the site use?",
+        ctx: "Comments on the preview said “too blue” and “i dont like this green”. Open the color page to see each combination on the real pages, or to mix your own. This replaces questions 29 and 30.",
+        // Names must match colors.html.
+        opts: ["1. Navy and gold", "2. Navy and mint", "3. White banner, navy and teal", "4. White banner, navy and coral", "5. Deep teal and gold",
+               "6. Ocean and sky", "7. Charcoal and teal", "8. Steel and sage", "Keep the current colors", { other: true, label: "My own mix, or something else" }], pre: null },
+      { id: "exchange-60", refs: [site("Lenses page (Warranty and exchanges)", "lenses")], t: "Exchange and warranty terms: is this VIPOK’s current policy?",
+        ctx: "A comment on the Lenses page says: “Defective lenses have a 60 day manufacturer warranty exchange. Vipok lenses are designed to be inventory lenses and can not be returned for fit changes.” The site now says to contact customer service.",
+        opts: ["Yes, it is current: publish it", "Keep “contact customer service”", { other: true, label: "Publish it with these changes" }], pre: null },
+      { id: "lens-names", refs: [site("Lenses page", "lenses")], t: "Should the lenses on the Lenses page be renamed?",
+        ctx: "Comments reading “Vipok II” and “Vipok III” were placed on the headings that now say “VIPOK®” and “VIPOK® II”.",
+        opts: ["Keep the names as they are", "Rename VIPOK to VIPOK II, and VIPOK II to VIPOK III", { other: true, label: "Something else" }], pre: null },
+      { id: "font", refs: [site("For professionals page", "pro")], t: "“Use a different font”: where?",
+        ctx: "The comment was placed near “4-curve” on the For professionals page.",
+        opts: ["Only the large “4-curve” and number labels", "The headings on the whole site", "All text on the whole site", "Keep the current fonts", { other: true, label: "A font you prefer (name it, or a website that uses it)" }], pre: null },
+      { id: "about-support", refs: [site("About page", "about")], t: "About page: is this sentence accurate today?",
+        ctx: "A comment suggests: “Working with labs and manufacturers in the US, Vipok Inc. is able to provide technical support and hands on training to every Vipok practitioner.”",
+        opts: ["Accurate: add it", "Accurate, but say “practitioners”, not “every practitioner”", "Don’t add it", { other: true, label: "Correct it to" }], pre: null },
+    ]},
   ];
 
   // Site updates tab: what changed on vipok.com because of VIPOK's answers. Newest first. Facts only (this page is in a public repo).
@@ -507,7 +528,7 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
     "Your November 24 submission arrived (it was sent twice; both copies are the same). No documents had been uploaded.",
     "Questions we no longer need are marked “No longer needed” under “Questions 1–53”; you can skip them.",
     "Office hours are not shown on the site, and the Privacy Policy’s section on how long information is kept stays as it reads now.",
-    "Brand colors: your answers keep the current blue and green, so nothing changed.",
+    "Brand colors: the current blue and green are unchanged. Question 54 asks which colors you would like.",
   ];
 
   const QS = SECTIONS.flatMap(s => s.qs);
@@ -683,6 +704,17 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
   });
   showTab(tabs.some(t => t.dataset.tab === state.tab) ? state.tab : "follow");
   // #q-phone (from a "to confirm" note) opens that question's tab.
+  // "Choose this" on colors.html comes back with ?colors=3 or ?mix=…; record it once, then drop it from the address.
+  const chosen = new URLSearchParams(location.search), colorQ = QS.find(q => q.id === "colors");
+  const colorAt = chosen.get("colors") === "current" ? 8 : /^[1-8]$/.test(chosen.get("colors") || "") ? chosen.get("colors") - 1 : chosen.get("mix") ? 9 : -1;
+  if (colorAt >= 0) {
+    const a = ans(colorQ);
+    a.c = colorAt; a.touched = true;
+    if (colorAt === 9) colorQ.ui.otherBox.value = a.other = chosen.get("mix").slice(0, 120);
+    document.querySelector(`#q-colors input[value="${colorAt}"]`).checked = true;
+    save();
+    history.replaceState(null, "", location.pathname + location.hash);
+  }
   const linked = QS.find(q => "#q-" + q.id === location.hash);
   if (linked) { showTab(linked.tab); requestAnimationFrame(() => document.getElementById("q-" + linked.id).scrollIntoView()); }
 
