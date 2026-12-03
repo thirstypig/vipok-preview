@@ -417,6 +417,8 @@ dialog.design-viewer::backdrop{background:rgba(6,10,28,.6)}
 .todo td.n{font:500 .8rem var(--mono);color:var(--muted);width:2.5rem}
 .todo td.title{min-width:18rem}
 .todo td.title b{font-weight:600}
+.todo .prio{margin-right:.45rem;font:600 .75rem var(--mono);border:1px solid var(--line);border-radius:4px;padding:.05rem .35rem;color:var(--muted)}
+.todo .prio.p1{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .todo tr.done td.title b{text-decoration:line-through;color:var(--muted)}
 .todo input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--brand)}
 .todo input[type=date]{padding:.35rem .5rem;font:400 .85rem var(--mono);width:auto}
@@ -1973,7 +1975,10 @@ dialog.lightbox::backdrop{background:rgba(6,10,28,.9)}
   }
   function renderTodos() {
     const list = byId("todo-list"), hideDone = byId("todo-hide-done").checked, today = localDay();
-    const items = todoDocs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.n || 0) - (b.n || 0));
+    const items = todoDocs.map(d => ({ id: d.id, ...d.data() }));
+    // P1 to P3, then finished items and anything without a priority; db rows are untrusted, so nothing else is shown.
+    const prio = i => (i.status !== "done" && /^P[123]$/.test(i.priority) ? i.priority : "");
+    items.sort((a, b) => (prio(a) || "P9").localeCompare(prio(b) || "P9") || (a.n || 0) - (b.n || 0));
     const open = items.filter(i => i.status !== "done" && i.status !== "deferred").length;
     const count = byId("todo-count");
     count.textContent = `${open} open · ${items.length} total`;
@@ -1999,6 +2004,7 @@ dialog.lightbox::backdrop{background:rgba(6,10,28,.9)}
           ? { status: "done", done_on: localDay() } : { status: "open", done_on: "" }));
         n.textContent = i.n ?? "";
         title.querySelector("b").textContent = i.title || "";
+        if (prio(i)) title.prepend(Object.assign(document.createElement("span"), { className: "prio " + prio(i).toLowerCase(), textContent: prio(i) }));
         title.querySelector("small").textContent = i.detail || "";
         if (typeof i.link === "string" && /^#[a-z-]+$/.test(i.link)) {
           const go = Object.assign(document.createElement("a"), { href: i.link, className: "todo-link", textContent: (i.link_label || "Open") + " →" });
