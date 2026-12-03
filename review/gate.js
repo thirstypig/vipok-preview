@@ -3,8 +3,13 @@
 // NOT SECURITY. The expected hash ships in this page, and the page source is
 // public anyway (thirstypig/vipok-preview). It keeps casual visitors and
 // crawlers out of an unfinished site; anything truly private needs server-side
-// auth (Cloudflare Access). Remove before launch.
+// auth (Cloudflare Access).
 (() => {
+  // Capitals and spaces around the passphrase don't matter. Must match
+  // normalize_passphrase() in scripts/build_preview.py.
+  const normalize = s => String(s).trim().toLowerCase();
+  if (typeof document === "undefined") { module.exports = { normalize }; return; }   // unit test
+
   const cfg = window.VIPOK_REVIEW || {};
   if (!cfg.hash) return;
   const KEY = "vipok-review-unlocked";
@@ -58,7 +63,7 @@ html.vr-locked body{visibility:hidden;overflow:hidden}
     input.focus();
     gate.querySelector("form").addEventListener("submit", async e => {
       e.preventDefault();
-      if ((await sha256(SALT + input.value)) !== cfg.hash) {
+      if ((await sha256(SALT + normalize(input.value))) !== cfg.hash) {
         err.textContent = "That passphrase didn't match. Try again.";
         input.select();
         return;

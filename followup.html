@@ -677,6 +677,9 @@ dialog#doc::backdrop{background:rgba(9,14,34,.55)}
     });
   });
   showTab(tabs.some(t => t.dataset.tab === state.tab) ? state.tab : "follow");
+  // #q-phone (from a "to confirm" note) opens that question's tab.
+  const linked = QS.find(q => "#q-" + q.id === location.hash);
+  if (linked) { showTab(linked.tab); requestAnimationFrame(() => document.getElementById("q-" + linked.id).scrollIntoView()); }
 
   function sync() {
     let blank = 0;

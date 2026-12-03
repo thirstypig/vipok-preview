@@ -1,6 +1,6 @@
 // Review overlay for the public preview: a feedback sidebar and click-to-place
 // pins, stored by the vipok-review Worker (worker/). Injected by
-// scripts/build_preview.py into index.html only. Remove before launch.
+// scripts/build_preview.py into index.html only; never ships to vipok.com.
 //
 // Comments are untrusted input: they are rendered with textContent only.
 (function () {
@@ -42,13 +42,13 @@
 #vr-tab,#vr-panel,#vr-pins,#vr-hint{--vr-bg:var(--surface,#fff);--vr-ink:var(--ink,#0f1a44);--vr-muted:var(--muted,#4e5b86);
   --vr-line:var(--line,#d6dcec);--vr-brand:var(--brand,#1b39ad);--vr-on-brand:var(--on-brand,#fff);--vr-sunk:var(--sunk,#eaeef8);
   font:14px/1.5 var(--body,system-ui,sans-serif);color:var(--vr-ink)}
-/* Sticky-note yellow in both themes: a color the site never uses, so the tab
-   reads as a review tool and stays visible on the blue hero. Ink on it is ~13:1. */
+/* Purple in both themes: a color the site never uses, so the tab reads as a
+   review tool. White on it is about 8.6:1. Large on desktop, slimmer on phones. */
 #vr-tab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483000;writing-mode:vertical-rl;
-  padding:16px 10px;border:1px solid #c9a400;border-right:0;border-radius:10px 0 0 10px;cursor:pointer;
-  background:#ffd84d;color:#1d1600;font-weight:700;font-size:15px;letter-spacing:.02em;
+  padding:26px 15px;border:1px solid #3b0f80;border-right:0;border-radius:12px 0 0 12px;cursor:pointer;
+  background:#5b21b6;color:#fff;font-weight:700;font-size:19px;letter-spacing:.03em;
   box-shadow:0 2px 4px rgba(0,0,0,.25),0 8px 20px rgba(0,0,0,.3)}
-#vr-tab:hover{background:#ffe27a}
+#vr-tab:hover{background:#6d28d9}
 #vr-panel{position:fixed;top:0;right:0;bottom:0;z-index:2147483001;width:min(360px,100vw);display:flex;flex-direction:column;
   gap:10px;padding:14px;overflow:auto;background:var(--vr-bg);border-left:1px solid var(--vr-line);
   box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.15));box-sizing:border-box}
@@ -85,7 +85,15 @@
 #vr-hint .vr-btn{padding:4px 10px}
 html.vr-placing,html.vr-placing *{cursor:crosshair!important}
 html.vr-placing #vr-panel,html.vr-placing #vr-panel *,html.vr-placing #vr-hint,html.vr-placing #vr-hint *{cursor:auto!important}
-@media (max-width:640px){#vr-panel{width:100vw;border-left:0}}
+.vr-howto{padding:8px 10px;border:1px solid var(--vr-line);border-radius:8px;background:var(--vr-sunk)}
+.vr-howto summary{font-weight:700;cursor:pointer}
+.vr-howto ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.vr-log{margin:0;padding-top:8px;border-top:1px solid var(--vr-line)}
+.vr-log a{color:var(--vr-brand);font-weight:600}
+/* 16px fields so iOS Safari doesn't zoom in when one is focused. */
+@media (max-width:640px){#vr-panel{width:100vw;border-left:0}
+  #vr-tab{padding:16px 9px;font-size:15px;border-radius:10px 0 0 10px}
+  #vr-panel textarea,.vr-pop textarea{font-size:16px}}
 [hidden]{display:none!important}`;
 
   const el = (tag, props = {}, kids = []) => {
@@ -125,8 +133,17 @@ html.vr-placing #vr-panel,html.vr-placing #vr-panel *,html.vr-placing #vr-hint,h
     form.style.cssText = "display:grid;gap:6px";
     const panel = el("aside", { id: "vr-panel", hidden: true }, [
       el("div", { className: "vr-head" }, [el("p", { className: "vr-title" }, ["Feedback ", routeLabel]), closeBtn]),
-      el("p", { className: "vr-note", textContent: "Everyone with the preview passphrase can read these comments." }),
+      el("details", { className: "vr-howto", open: true }, [
+        el("summary", { textContent: "Instructions" }),
+        el("ol", {}, [
+          el("li", { textContent: "To comment on one spot, click Pin on page, then click that spot. Press Esc to cancel." }),
+          el("li", { textContent: "To comment on the whole page, type in the box below and click Add comment." }),
+          el("li", { textContent: "Once we've made the change, your comment leaves the page. The feedback log keeps it, marked Addressed with the date." }),
+        ]),
+      ]),
+      el("p", { className: "vr-note", textContent: "Comments aren't private. Please don't include anything confidential, such as patient details." }),
       form, status, list,
+      el("p", { className: "vr-log" }, [el("a", { href: "/_review/comments.html", textContent: "Feedback log: every comment and what's been addressed" })]),
     ]);
     panel.setAttribute("aria-label", "Review feedback");
     const layer = el("div", { id: "vr-pins" });
@@ -182,7 +199,7 @@ html.vr-placing #vr-panel,html.vr-placing #vr-panel *,html.vr-placing #vr-hint,h
       try {
         const body = await api(`/comments?thread=${encodeURIComponent(thread)}`);
         if (seq !== loadSeq) return;                 // the route changed meanwhile
-        comments = Array.isArray(body.comments) ? body.comments : [];
+        comments = (Array.isArray(body.comments) ? body.comments : []).filter(c => c && !c.resolvedAt);   // addressed ones live in the log
         status.textContent = "";
       } catch (err) {
         if (seq !== loadSeq) return;

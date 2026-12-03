@@ -6,9 +6,10 @@
 <meta name="theme-color" content="#f5f7fc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#090e22" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
-<script>window.VIPOK_REVIEW={"hash": "665fcade5197ff4216b58f1076416509962c10644dda4c344525715a8e860bb8", "api": "https://vipok-review.jimmyc316.workers.dev"};</script>
+<script>window.VIPOK_REVIEW={"hash": "665fcade5197ff4216b58f1076416509962c10644dda4c344525715a8e860bb8", "api": "https://vipok-review.jimmyc316.workers.dev", "registry": {"reviewer": "Paul", "items": [{"id": "questions", "kind": "questions", "title": "Follow-up questions", "href": "/followup.html", "questions": ["phone", "inbox", "course", "chart-current"]}, {"id": "logo-redraw", "kind": "art", "title": "VIPOK logo, redrawn from the old site", "href": "/#home", "approve": true, "note": "The logo at the top of every page."}, {"id": "xc-card", "kind": "draft", "title": "VIPOK XC card on the Lenses page", "href": "/#lenses", "waiting": "Waiting for details from VIPOK"}, {"id": "about-photo", "kind": "draft", "title": "Photo on the About page", "href": "/#about", "waiting": "Waiting for a photo from VIPOK"}], "confirm": [{"route": "contact", "text": "Confirm phone and fax", "q": "phone", "n": 23}, {"route": "certify", "text": "Course length and format", "q": "course", "n": 40}], "proposals": []}};</script>
 <script src="/review/gate.js"></script>
 <script src="/review/overlay.js" defer></script>
+<script src="/review/review-tab.js" defer></script>
 <title>VIPOK Orthokeratology</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -746,7 +747,7 @@ dialog.lightbox::backdrop{background:rgba(6,10,28,.9)}
       <div class="grid-3">
         <div class="option"><span class="tag">Four-curve</span><h3>VIPOK®</h3><p>Double reverse geometry lens for orthokeratology, selected with the VIPOK reference chart.</p></div>
         <div class="option"><span class="tag">Four-curve</span><h3>VIPOK® II</h3><p>The chart-based system in its current form: 31 Mean K rows × 8 power columns, from 39.74 to 47.53 D.</p><a href="#selector">See the reference chart →</a></div>
-        <!-- preview-only:start --><div class="option"><span class="tag">Details pending</span><h3>VIPOK® XC</h3><p>Details, indications and regulatory status to be confirmed by VIPOK.</p></div><!-- preview-only:end -->
+        <!-- preview-only:start --><div class="option" data-draft="xc-card"><span class="tag">Details pending</span><h3>VIPOK® XC</h3><p>Details, indications and regulatory status to be confirmed by VIPOK.</p></div><!-- preview-only:end -->
       </div>
     </div>
 
@@ -985,7 +986,7 @@ dialog.lightbox::backdrop{background:rgba(6,10,28,.9)}
         <p>Availability depends on regulatory approval in each country. Contact VIPOK to confirm availability where you practice.</p>
         <div class="callout cite" style="margin-top:.5rem"><span class="eyebrow">In the literature</span><p style="margin-top:.35rem">Harris DH. <a href="https://www.clspectrum.com/issues/2003/july/advanced-inventory-orthokeratology-system/" target="_blank" rel="noopener">“Advanced Inventory Orthokeratology System.”</a> <i>Contact Lens Spectrum</i>, July 2003. Dr. Harris was a consultant to VIPOK at the time. <a href="#clinical">About this case report</a></p></div>
       </div>
-      <!-- preview-only:start --><figure class="ph-photo" role="img" aria-label="Photo placeholder"><span>Photo placeholder: a licensed or VIPOK-owned photo is needed here</span></figure><!-- preview-only:end -->
+      <!-- preview-only:start --><figure class="ph-photo" data-draft="about-photo" role="img" aria-label="Photo placeholder"><span>Photo placeholder: a licensed or VIPOK-owned photo is needed here</span></figure><!-- preview-only:end -->
     </div>
   </div>
 </section>

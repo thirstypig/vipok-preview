@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>window.VIPOK_REVIEW={"hash": "665fcade5197ff4216b58f1076416509962c10644dda4c344525715a8e860bb8", "api": "https://vipok-review.jimmyc316.workers.dev"};</script>
+<script src="/review/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback log: VIPOK preview</title>
+<style>
+  body{margin:0;background:#f5f7fc;color:#0f1a44;font:16px/1.5 system-ui,sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:32px 20px 64px}
+  h1{margin:0 0 8px;font-size:28px}
+  a{color:#1b39ad}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d6dcec}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #d6dcec}
+  th{background:#eaeef8;font-size:14px}
+  td.text{white-space:pre-wrap;overflow-wrap:anywhere}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:700;background:#ede9fe;color:#3b0f80}
+  .addressed .badge{background:#dcfce7;color:#14532d}
+  .small{display:block;font-size:13px;color:#4e5b86}
+  [hidden]{display:none!important}
+  @media (max-width:700px){
+    table,tbody,tr,td{display:block}
+    thead{position:absolute;left:-9999px}
+    td{border:0;padding:4px 12px}
+    td::before{content:attr(data-label) ": ";font-weight:600}
+    tr{border-bottom:1px solid #d6dcec;padding:8px 0}
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Feedback log</h1>
+  <p>Every comment left with the purple Feedback tab. Open comments come first. Once a change is made, the comment leaves its page and shows here as Addressed, with the date.</p>
+  <p><a href="/">Back to the preview</a></p>
+  <p id="log-state" role="status">Loading comments…</p>
+  <table id="log-table" hidden>
+    <thead><tr><th scope="col">Page</th><th scope="col">Comment</th><th scope="col">Made</th><th scope="col">Status</th></tr></thead>
+    <tbody id="log-body"></tbody>
+  </table>
+</main>
+<script src="/review/comments-log.js" defer></script>
+</body>
+</html>
