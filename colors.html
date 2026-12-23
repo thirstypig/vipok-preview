@@ -149,7 +149,7 @@ summary{font:700 1.05rem/1.3 var(--body);min-height:44px;display:list-item;paddi
     if (!st) doc.head.append(st = Object.assign(doc.createElement("style"), { id: "color-choice" }));
     const t = tokens(choice, dark);
     // Hide the review tools and the site's own dark switch inside this frame.
-    let css = "#vr-tab,#vr-panel,#vr-pins,#rv-tab,#rv-panel,.rv-label,.pv-banner,#theme-btn{display:none!important}";
+    let css = "#vr-tab,#vr-panel,#vr-pins,.rv-label,.pv-banner,#theme-btn{display:none!important}";
     if (t) {
       css += `html:root:root{${Object.entries(t).map(([k, v]) => `--${k}:${v}`).join(";")}}`;
       // The lens drawing has its own white lines and green tint.
